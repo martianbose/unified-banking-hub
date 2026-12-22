@@ -1,5 +1,9 @@
-# Unified Banking Hub (Reference Architecture & Simulation)
+# Unified Banking Hub
 
-A bank-agnostic consumer banking and global corridor reference implementation using a unified user ID, idempotent double-entry ledgering, per-currency FX-clearing legs, PostgreSQL balance/immutability triggers, and CI-verified evidence bundles. Licensed under the [MIT License](LICENSE).
+Plain-language reference architecture and simulation for idempotent transfers, FX clearing, compliance holds, and PostgreSQL ledger invariants. Mock rails only; licensed under [MIT](LICENSE).
 
-> **Scope & Compliance Note:** Mock rails (`MOCK_ACH`, `MOCK_SEPA`, `MOCK_FPS`) and synthetic fixtures only—not a licensed bank, broker-dealer, insurer, or tax advisor.
+## Contents
+- `src/`: Transfer engine, FX clearing, corridor routing, and guardrails
+- `db/`: Schemas, zero-sum triggers, and immutable audit logs
+- `tests/`: Unit and PostgreSQL integration tests
+- `.github/workflows/full-stack-gate.yml`: CI verification and SHA-256 evidence bundle
