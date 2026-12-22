@@ -1,21 +1,24 @@
 # Unified Banking Hub
 
-Plain-language reference architecture and simulation for idempotent transfers, FX clearing, compliance holds, and PostgreSQL ledger invariants. Mock rails only; licensed under [MIT](LICENSE).
+A bank-agnostic reference architecture and simulation of how a modern global money-movement system keeps accounts, currency conversions, and compliance checks in sync without moving real funds. Licensed under the [MIT License](LICENSE).
 
-## How It Works
+> **Scope & Compliance Note:** Simulated rails (`MOCK_ACH`, `MOCK_SEPA`, `MOCK_FPS`), synthetic fixtures, and simulation adapters only. Not a licensed bank, broker-dealer, insurer, or tax advisor.
+
+## Architecture Flow
 
 ```mermaid
 flowchart LR
-    A[User & Auth Gate] --> B[Sanctions & FX Router]
-    B --> C[Fee & Hold Rules]
-    C --> D[Double-Entry Ledger]
-    D --> E[Immutable Audit Log]
+    A[User & Auth Gate] --> B[Sanctions & Travel Rule Check]
+    B --> C[FX Quote & Corridor Router]
+    C --> D[Transaction Engine & Fee Rules]
+    D --> E[Double-Entry Ledger + FX Clearing]
+    E --> F[Webhook Replay & Immutable Audit Log]
 ```
 
-## Contents
+## Repository Contents
 
-- `src/`: Transfer engine (`transactions.py`), FX clearing (`fx_clearing.py`), corridor rules (`corridor_engine.py`), routing (`routing.py`), and guardrails (`hub_core.py`).
-- `db/`: PostgreSQL schemas, deferred zero-sum triggers, settled-history locks, and immutable audit logs.
-- `tests/`: Unit and PostgreSQL integration tests plus JSON fixtures.
-- `.github/workflows/full-stack-gate.yml`: CI verification and SHA-256 evidence bundle.
+- `src/`: `transactions.py`, `fx_clearing.py`, `corridor_engine.py`, `routing.py`, and `hub_core.py`.
+- `db/`: `schema.sql`, `corridor_schema.sql`, `ledger_invariants.sql`, and `fx_and_audit_hardening.sql`.
+- `tests/`: `test_guardrails.py`, `test_transactions.py`, `test_corridor_integration.py`, and `fixtures/`.
+- `.github/workflows/full-stack-gate.yml`: PostgreSQL 16 CI gate and SHA-256 evidence bundle.
 - `pyproject.toml`, `Makefile`, `.env.example`: Test config, local commands, and environment template.
