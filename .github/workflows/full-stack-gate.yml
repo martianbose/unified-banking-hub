@@ -1,0 +1,25 @@
+name: Full-Stack Evidence Gate
+on: [pull_request, workflow_dispatch]
+jobs:
+  full-stack-verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_DB: hub_test, POSTGRES_USER: hub, POSTGRES_PASSWORD: hub_password }
+        ports: ["5432:5432"]
+    env:
+      DATABASE_URL: postgresql://hub:hub_password@localhost:5432/hub_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install pytest psycopg[binary]
+      - run: |
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/schema.sql
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/corridor_schema.sql
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/ledger_invariants.sql
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/fx_and_audit_hardening.sql
+      - run: mkdir -p evidence && pytest -v --junitxml=evidence/pytest.xml | tee evidence/pytest.log
+      - uses: actions/upload-artifact@v4
+        with: { name: full-stack-evidence-bundle, path: evidence/ }
